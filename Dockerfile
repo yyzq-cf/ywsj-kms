@@ -52,9 +52,9 @@ ENV APP_VERSION=${APP_VERSION}
 # KMS port + Web port
 EXPOSE 1688 8080
 
-# Healthcheck: verify web panel responds
+# Healthcheck: verify web panel responds (curl --max-time so a stalled panel can't leave curls hanging forever)
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD curl -sf http://localhost:${WEB_PORT}/api/check || exit 1
+    CMD curl -sf --max-time 4 http://localhost:${WEB_PORT}/api/check || exit 1
 
 # Root starts entrypoint, which fixes perms then drops to appuser
 ENTRYPOINT ["./entrypoint.sh"]
